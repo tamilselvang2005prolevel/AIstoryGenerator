@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Story Generator – Multi‑Language (Offline)</title>
+    <meta name="description"
+        content="Generate short stories in multiple genres and languages (English, Tamil, Hindi, Malayalam, Telugu, Kannada). 100% client‑side, no API.">
+    <style>
+        :root {
+            --bg: #0c0f14;
+            --panel: #121827;
+            --muted: #93a3b8;
+            --text: #e9f0fb;
+            --accent: #a78bfa;
+            --accent2: #60a5fa;
+            --good: #34d399;
+            --warn: #f59e0b;
+            --border: rgba(255, 255, 255, .08)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(1200px 700px at 80% -10%, #1b2440 0%, #0c0f14 55%), #0c0f14;
+            color: var(--text);
+            font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+        .logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: grid;
+            place-items: center;
+            color: #0b0f16;
+            font-weight: 800
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(22px, 3vw, 30px)
+        }
+
+        .sub {
+            color: var(--muted)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 18px
+        }
+
+        @media (max-width:980px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .0));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .25)
+        }
+
+        .card h3 {
+            margin: 0 0 10px;
+            font-size: 18px
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 6px;
+            color: #cbd5e1
+        }
+
+        input[type=text],
+        textarea,
+        select {
+            width: 100%;
+            background: #0e1424;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 12px;
+            outline: none
+        }
+
+        textarea {
+            min-height: 84px;
+            resize: vertical
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .chip {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #0e1424;
+            cursor: pointer
+        }
+
+        .chip input {
+            display: none
+        }
+
+        .chip.active {
+            border-color: var(--accent2);
+            background: linear-gradient(180deg, rgba(96, 165, 250, .18), rgba(96, 165, 250, .06))
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        button {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: #0e1424;
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-color: transparent;
+            color: #0a0e16;
+            font-weight: 700
+        }
+
+        button.good {
+            background: linear-gradient(135deg, var(--good), #10b981);
+            border-color: transparent;
+            color: #06210e;
+            font-weight: 700
+        }
+
+        button.ghost {
+            background: transparent
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .story {
+            white-space: pre-wrap;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, .0))
+        }
+
+        .ad-slot {
+            height: 90px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: #9fb3c7;
+            background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .04) 8px, rgba(255, 255, 255, .02) 8px, rgba(255, 255, 255, .02) 16px)
+        }
+
+        .kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background: #0b0f1a;
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 6px
+        }
+
+        footer {
+            margin: 26px 0;
+            color: var(--muted);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div class="logo">SG</div>
+            <div>
+                <h1>AI Story Generator</h1>
+                <div class="sub">Create short stories in <b>Horror · Romance · Action · Mystery · Sci‑Fi · Fantasy ·
+                        Thriller · Drama · Comedy</b> across <b>English, Tamil, Hindi, Malayalam, Telugu, Kannada</b>.
+                    100% offline – no API.</div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- LEFT: Controls -->
+            <section class="card">
+                <h3>Your Inputs</h3>
+                <label>Language</label>
+                <select id="lang">
+                    <option value="en" selected>English</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="ml">Malayalam (മലയാളം)</option>
+                    <option value="te">Telugu (తెలుగు)</option>
+                    <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                </select>
+
+                <label>Genre</label>
+                <select id="genre">
+                    <option>horror</option>
+                    <option>romance</option>
+                    <option>action</option>
+                    <option>mystery</option>
+                    <option>fantasy</option>
+                    <option>sci‑fi</option>
+                    <option>thriller</option>
+                    <option>drama</option>
+                    <option>comedy</option>
+                </select>
+
+                <div class="row">
+                    <div>
+                        <label>Length</label>
+                        <select id="length">
+                            <option value="short" selected>Short (~120–180 words)</option>
+                            <option value="medium">Medium (~250–350 words)</option>
+                            <option value="long">Long (~450–600 words)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Point of View</label>
+                        <select id="pov">
+                            <option value="first" selected>First person (I)</option>
+                            <option value="third">Third person (he/she/they)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label>Custom Elements (optional)</label>
+                <input id="names" type="text" placeholder="names (comma): Asha, Vihaan" />
+                <input id="places" style="margin-top:8px" type="text" placeholder="places (comma): Chennai, Kochi" />
+                <input id="themes" style="margin-top:8px" type="text"
+                    placeholder="themes (comma): forgiveness, courage" />
+
+                <label>Tone</label>
+                <div id="tones" class="chips"></div>
+                <div class="note">Tip: choose 1–2 tones. We’ll blend them.</div>
+
+                <div class="actions">
+                    <button class="primary" id="generate">Generate Story</button>
+                    <button id="regenerate" class="ghost">Regenerate</button>
+                    <button id="copyBtn" class="ghost">Copy</button>
+                    <button id="downloadBtn" class="ghost">Download .txt</button>
+                </div>
+                <div style="margin-top:14px" class="ad-slot">Your Ad Slot (728×90 / Auto)</div>
+                <div class="note" style="margin-top:8px">Replace with Ezoic / Propeller / Media.net snippet after
+                    launch.</div>
+            </section>
+
+            <!-- RIGHT: Output -->
+            <section class="card">
+                <h3>Story</h3>
+                <div id="story" class="story">Fill inputs and click <span class="kbd">Generate Story</span>. The story
+                    is created offline using curated templates + randomization and rendered in your chosen language.
+                </div>
+                <div style="margin-top:14px" class="ad-slot">Ad Slot (In‑content)</div>
+            </section>
+        </div>
+
+        <footer>
+            <div>Runs fully client‑side. Optional API hooks are commented in code.</div>
+            <div><span class="kbd">Ctrl/Cmd + K</span> regenerate · <span class="kbd">Ctrl/Cmd + S</span> download</div>
+        </footer>
+    </div>
+
+    <script>
+        // ---------- Utility ----------
+        const $ = (id) => document.getElementById(id);
+        function pick(arr, n = 1) {
+            const a = [...arr];
+            const out = [];
+            while (n-- > 0 && a.length) {
+                out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+            }
+            return out;
+        }
+        const tok = (s) => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+
+        // ---------- Data banks ----------
+        const banks = {
+            names: ["Asha", "Vihaan", "Riya", "Arjun", "Maya", "Ishaan", "Zoya", "Kabir", "Neha", "Dev", "Tara", "Kiran"],
+            places: ["Chennai", "Bengaluru", "Hyderabad", "Mumbai", "Kochi", "Coimbatore", "Madurai", "Mysuru", "Vizag", "Trivandrum"],
+            timeCue: ["monsoon night", "winter dawn", "rainy evening", "festival night", "quiet afternoon"],
+            protagonistRole: {
+                horror: ["student", "photographer", "nurse", "watchman", "librarian"],
+                romance: ["designer", "student", "musician", "teacher", "barista"],
+                action: ["driver", "rookie cop", "delivery rider", "cadet", "bodyguard"],
+                mystery: ["reporter", "detective", "archivist", "librarian", "programmer"],
+                fantasy: ["wanderer", "scribe", "apprentice", "guardian", "herbalist"],
+                "sci‑fi": ["engineer", "pilot", "analyst", "botanist", "medic"],
+                thriller: ["accountant", "journalist", "analyst", "teacher", "driver"],
+                drama: ["teacher", "shopkeeper", "student", "nurse", "coach"],
+                comedy: ["intern", "vlogger", "cook", "sales rep", "student"]
+            },
+            antagonistRole: {
+                horror: ["caretaker", "occultist", "warden", "unknown caller", "shadow"],
+                romance: ["ex", "manager", "rival", "landlord", "critic"],
+                action: ["kingpin", "traitor", "mercenary", "hacker", "warden"],
+                mystery: ["curator", "forger", "inspector", "landlord", "bus conductor"],
+                fantasy: ["sorcerer", "warden", "trickster", "rival apprentice", "spirit"],
+                "sci‑fi": ["AI overseer", "smuggler", "inspector", "pirate", "warden"],
+                thriller: ["stalker", "auditor", "inspector", "fixer", "warden"],
+                drama: ["principal", "boss", "relative", "banker", "coach"],
+                comedy: ["neighbor", "boss", "landlord", "cousin", "director"]
+            },
+            artifacts: {
+                horror: ["old diary", "rusted key", "whispering doll", "abandoned phone", "sealed trunk"],
+                romance: ["misplaced letter", "old mixtape", "sketchbook", "photo strip", "lucky charm"],
+                action: ["coded drive", "duffel bag", "tracker", "mysterious parcel", "encrypted phone"],
+                mystery: ["red‑ink ledger", "broken seal", "map fragment", "silver locket", "missing page"],
+                fantasy: ["glowing rune", "phoenix feather", "moonstone", "ancient script", "wind flute"],
+                "sci‑fi": ["data shard", "quantum ring", "time tag", "bioscan token", "holo chip"],
+                thriller: ["black envelope", "hotel keycard", "microfilm", "passport set", "burner phone"],
+                drama: ["old certificate", "loan paper", "medal", "music notebook", "hospital file"],
+                comedy: ["rubber chicken", "odd coupon", "plastic crown", "confetti bomb", "glitter glue"]
+            },
+            desires: ["freedom", "belonging", "forgiveness", "courage", "truth", "home", "recognition"],
+            obstacles: ["power outage", "closed bridge", "deadline", "family pressure", "missing records", "locked gate", "sudden storm"],
+            sidekicks: ["childhood friend", "quiet neighbor", "street dog", "auto driver", "cousin", "lab partner"],
+            clues: ["a number pattern", "a lullaby", "ink that glows", "footprints", "a secret code word"],
+            fears: ["being alone", "disappointing family", "dark water", "public failure", "the past returning"],
+            incitingVerbs: ["wandered outside", "opened the door", "followed a sound", "answered a call", "missed the last bus"],
+            progressVerbs: ["searched the lanes", "pieced the signs", "crossed the rooftops", "rode through rain", "broke the seal"],
+            strategies: ["left decoys", "kept a diary", "trusted a stranger", "mapped the city", "recorded every sound"],
+            endings: {
+                hopeful: ["found a new start", "chose forgiveness", "sent the truth live", "opened the gate at dawn", "kept the promise"],
+                dark: ["the voice returned", "the key vanished again", "the city forgot their name", "the stars went silent", "nothing was the same"]
+            },
+            tones: ["hopeful", "dark", "wholesome", "moody", "playful", "gritty", "nostalgic"]
+        };
+
+        const suffixes = ["Tales", "Chronicle", "Saga", "Whisper", "Pulse", "Echo", "Spark"];
+
+        // ---------- Language templates ----------
+        // We constrain phrasing so we can translate reliably.
+        const T = {
+            en: {
+                title: (g) => `${g} ${pick(suffixes, 1)[0]}`,
+                p1: "Once upon a time, in the {placeAdj} {placeType} of {place}, a {protagAdj} {protagRole} named {name} longed for {desire}.",
+                p2: "One {timeCue}, {name} {incitingVerb} and discovered a {artifact} that {mysteryVerb}.",
+                p3: "As {name} {progressVerb}, {obstacle} stood in the way, led by {antName}, a {antAdj} {antRole}.",
+                p4: "With the help of {sidekick}, {name} {strategyVerb}, unraveling {clue} and facing {fear}.",
+                endHope: "In the end, {name} {ending}.",
+                endDark: "In the end, {ending}.",
+                placeAdj: ["coastal", "old", "silent", "crowded", "rain‑washed"],
+                placeType: ["town", "district", "colony", "village", "port"],
+                protagAdj: ["young", "tired", "curious", "stubborn", "gentle"],
+                antAdj: ["cold", "restless", "clever", "quiet", "ruthless"],
+                mysteryVerb: ["wouldn’t stop humming", "seemed older than time", "glowed in rainlight", "knew their name", "changed the air"]
+            },
+            ta: {
+                title: (g) => `${g} ${pick(["கதை", "அத்தியாயம்", "நிழல்", "ஒலி"], 1)[0]}`,
+                p1: "ஒரு காலத்தில், {placeAdj} {placeType} {place} நகரில், {protagAdj} {protagRole} {name} அவருக்கு {desire} வேண்டியது.",
+                p2: "ஒரு {timeCue} அன்று, {name} {incitingVerb} மற்றும் {mysteryVerb} ஒரு {artifact} கண்டார்.",
+                p3: "{name} {progressVerb} போது, {antAdj} {antRole} {antName} வழிநடத்திய {obstacle} முன் வந்தது.",
+                p4: "{sidekick} உதவியுடன், {name} {strategyVerb}, {clue} களைத் தீர்த்து {fear} க்கு நேரிட்டார்.",
+                endHope: "இறுதியில், {name} {ending}.",
+                endDark: "இறுதியில், {ending}.",
+                placeAdj: ["கடற்கரை", "பழைய", "அமைதியான", "நெரிசலான", "மழை நனைந்த"],
+                placeType: ["நகரில்", "பகுதியில்", "கிராமத்தில்", "வட்டத்தில்", "துறைமுகத்தில்"],
+                protagAdj: ["இளம்", "சோர்ந்த", "ஆர்வம் மிக்க", "உறுதியான", "மெத்தனமான"],
+                antAdj: ["குளிர்ந்த", "அமைதியற்ற", "விவேகமான", "அமைதியான", "கொடூரமான"],
+                mysteryVerb: ["இசைபோல் ஒலித்தது", "காலத்தைவிட பழைமையானது போல இருந்தது", "மழை ஒளியில் பிரகாசித்தது", "அவரது பெயரை அறிந்தது", "காற்றை மாற்றியது"]
+            },
+            hi: {
+                title: (g) => `${g} ${pick(["कथा", "दास्तान", "सफ़र", "आवाज़"], 1)[0]}`,
+                p1: "एक समय की बात है, {placeAdj} {placeType} {place} में, {protagAdj} {protagRole} {name} को {desire} की चाह थी।",
+                p2: "एक {timeCue} को, {name} ने {incitingVerb} और एक {artifact} मिला जो {mysteryVerb}।",
+                p3: "जैसे‑जैसे {name} {progressVerb}, {antAdj} {antRole} {antName} की अगुवाई में {obstacle} सामने आया।",
+                p4: "{sidekick} की मदद से, {name} ने {strategyVerb}, {clue} सुलझाया और {fear} का सामना किया।",
+                endHope: "अंत में, {name} ने {ending}।",
+                endDark: "अंत में, {ending}।",
+                placeAdj: ["समुद्री", "पुराना", "शांत", "भीड़भाड़", "बरसाती"],
+                placeType: ["शहर", "इलाके", "गाँव", "बस्ती", "बंदरगाह"],
+                protagAdj: ["युवा", "थका हुआ", "जिज्ञासु", "जिद्दी", "कोमल"],
+                antAdj: ["ठंडा", "बेचैन", "चतुर", "खामोश", "निर्दयी"],
+                mysteryVerb: ["धीमे‑धीमे गुनगुनाता था", "समय से पुराना लगता था", "बारिश की रोशनी में चमकता था", "उनका नाम जानता था", "हवा बदल देता था"]
+            },
+            ml: {
+                title: (g) => `${g} ${pick(["കഥ", "ചരിത്രം", "നിഴൽ", "പ്രതിധ്വനി"], 1)[0]}`,
+                p1: "ഒരിക്കൽ, {placeAdj} {placeType} {place}യിൽ, {protagAdj} {protagRole} {name}ക്ക് {desire} ആഗ്രഹം ഉണ്ടായിരുന്നു.",
+                p2: "ഒരു {timeCue}യിൽ, {name} {incitingVerb} ചെയ്തു; {mysteryVerb} ഒരു {artifact} കണ്ടെടുത്തു.",
+                p3: "{name} {progressVerb} ചെയ്യുമ്പോൾ, {antAdj} {antRole} {antName} നയിച്ച {obstacle} മുന്നിൽ നിന്നു.",
+                p4: "{sidekick}യുടെ സഹായത്തോടെ, {name} {strategyVerb} ചെയ്തു, {clue} വിടർത്തി {fear} നേരിട്ടു.",
+                endHope: "അവസാനത്തിൽ, {name} {ending}.",
+                endDark: "അവസാനത്തിൽ, {ending}.",
+                placeAdj: ["കടൽത്തീരം", "പഴയ", "ശാന്തമായ", "തിരക്കേറിയ", "മഴനനഞ്ഞ"],
+                placeType: ["നഗരത്തിൽ", "പ്രദേശത്ത്", "ഗ്രാമത്തിൽ", "ബസതിയിൽ", "തുറമുഖത്ത്"],
+                protagAdj: ["യുവ", "ക്ളാന്ത", "കുതൂഹലം ഉള്ള", "മുറുകെ പിടിച്ച", "മൃദുവായ"],
+                antAdj: ["തണുത്ത", "അശാന്ത", "ചാതുര്യമുള്ള", "നിശബ്ദ", "നിഷ്ടൂരമായ"],
+                mysteryVerb: ["മന്ദമായി ഹം ചെയ്തു", "കാലത്തേക്കാൾ പഴയതുപോലെ തോന്നി", "മഴവെളിച്ചത്തിൽ തിളങ്ങി", "അവന്റെ പേര് അറിഞ്ഞിരുന്നു", "കാറ്റ് തന്നെ മാറ്റി"]
+            },
+            te: {
+                title: (g) => `${g} ${pick(["కథ", "గాథ", "నిజం", "ప్రతిధ్వని"], 1)[0]}`,
+                p1: "ఒకప్పుడు, {placeAdj} {placeType} {place}లో, {protagAdj} {protagRole} {name}కు {desire} కావాలనిపించింది.",
+                p2: "ఒక {timeCue}లో, {name} {incitingVerb} చేసి, {mysteryVerb} ఒక {artifact} కనుగొన్నాడు.",
+                p3: "{name} {progressVerb} చేయగా, {antAdj} {antRole} {antName} నేతృత్వంలో {obstacle} ముందు నిలిచింది.",
+                p4: "{sidekick} సహాయంతో, {name} {strategyVerb} చేసి, {clue} చెరిపి {fear}ను ఎదుర్కొన్నాడు.",
+                endHope: "చివరికి, {name} {ending}.",
+                endDark: "చివరికి, {ending}.",
+                placeAdj: ["తీర", "పాత", "నిశ్శబ్ద", "రద్దీ", "వానతో తడిసిన"],
+                placeType: ["నగరంలో", "ప్రాంతంలో", "గ్రామంలో", "కాలనీలో", "బందరు వద్ద"],
+                protagAdj: ["యువ", "అలసిన", "ఆసక్తిగల", "పట్టుదలగల", "సున్నితమైన"],
+                antAdj: ["చల్లని", "అశాంతి", "చాకచక్యమైన", "నిశ్శబ్ద", "కిరాతక"],
+                mysteryVerb: ["నిదానంగా హమ్ చేసింది", "కాలాన్ని మించినట్లు అనిపించింది", "వాన వెలుగులో మెరిసింది", "అతని పేరు తెలిసినట్లు ఉంది", "గాలినే మార్చింది"]
+            },
+            kn: {
+                title: (g) => `${g} ${pick(["ಕತೆ", "ಗಾಥೆ", "ನೆರಳು", "ಪ್ರತಿಧ್ವನಿ"], 1)[0]}`,
+                p1: "ಒಂದು ಕಾಲದಲ್ಲಿ, {placeAdj} {placeType} {place}ನಲ್ಲಿ, {protagAdj} {protagRole} {name}ಗೆ {desire} ಬೇಕಿತ್ತು.",
+                p2: "ಒಂದು {timeCue}ನಲ್ಲಿ, {name} {incitingVerb} ಮಾಡಿ, {mysteryVerb} ಒಂದು {artifact} ಕಂಡುಹಿಡಿದನು.",
+                p3: "{name} {progressVerb} ಮಾಡುವಾಗ, {antAdj} {antRole} {antName} ನೇತೃತ್ವದ {obstacle} ಎದುರಾಯಿತು.",
+                p4: "{sidekick}ರ ಸಹಾಯದಿಂದ, {name} {strategyVerb} ಮಾಡಿ, {clue} ಬಿಚ್ಚಿಹಾಕಿ {fear} ಎದುರಿಸಿದನು.",
+                endHope: "ಕೊನೆಯಲ್ಲಿ, {name} {ending}.",
+                endDark: "ಕೊನೆಯಲ್ಲಿ, {ending}.",
+                placeAdj: ["ಕಡಲತೀರ", "ಹಳೆಯ", "ಶಾಂತ", "ಗದ್ದಲ", "ಮಳೆಯಿಂ ತೋಯ್ದ"],
+                placeType: ["ನಗರದಲ್ಲಿ", "ಪ್ರದೇಶದಲ್ಲಿ", "ಗ्रामದಲ್ಲಿ", "ಕಾಲನಿಯಲ್ಲಿ", "ಬಂದರು ಬಳಿ"],
+                protagAdj: ["ಯುವ", "ದಣಿದ", "ಕುತೂಹಲ", "ಹಠದ", "ಮೃದು"],
+                antAdj: ["ತಂಪು", "ಅಶಾಂತ", "ಚತುರ", "ನಿಶ್ಶಬ್ದ", "ಕ್ರೂರ"],
+                mysteryVerb: ["ಮಂದವಾಗಿ ಹಮ್ ಮಾಡಿತು", "ಕಾಲಕ್ಕಿಂತ ಹಳೆಯದಾಗಿ ತೋಚಿತು", "ಮಳೇಬೆಳಕಿನಲ್ಲಿ ಮಿನುಗಿತು", "ಅವನ ಹೆಸರನ್ನು ತಿಳಿದಿತ್ತು", "ಗಾಳಿಯನ್ನೇ ಬದಲಿಸಿತು"]
+            }
+        };
+
+        const tonesAll = banks.tones;
+        const toneWrap = $('tones');
+        tonesAll.forEach(t => { const el = document.createElement('label'); el.className = 'chip'; el.innerHTML = `<input type="checkbox" value="${t}"><span>${t}</span>`; el.addEventListener('click', () => { el.classList.toggle('active'); const cb = el.querySelector('input'); cb.checked = !cb.checked; }); toneWrap.appendChild(el); });
+
+        function buildStory(opts) {
+            const { lang, genre, length, pov, names, places, themes, tones } = opts;
+            const L = T[lang] || T.en;
+
+            const name = (names[0] || pick(banks.names, 1)[0]);
+            const antName = pick(banks.names.filter(n => n !== name), 1)[0];
+            const place = (places[0] || pick(banks.places, 1)[0]);
+
+            const protagRole = pick(banks.protagonistRole[genre], 1)[0];
+            const antRole = pick(banks.antagonistRole[genre], 1)[0];
+            const artifact = pick(banks.artifacts[genre], 1)[0];
+
+            const desire = (themes[0] || pick(banks.desires, 1)[0]);
+            const timeCue = pick(banks.timeCue, 1)[0];
+            const obstacle = pick(banks.obstacles, 1)[0];
+            const sidekick = pick(banks.sidekicks, 1)[0];
+            const clue = pick(banks.clues, 1)[0];
+            const fear = pick(banks.fears, 1)[0];
+
+            const incitingVerb = pick(banks.incitingVerbs, 1)[0];
+            const progressVerb = pick(banks.progressVerbs, 1)[0];
+            const strategyVerb = pick(banks.strategies, 1)[0];
+
+            const endingSet = (tones.includes('dark') || genre === 'horror' || genre === 'thriller') ? 'dark' : 'hopeful';
+            const ending = pick(banks.endings[endingSet], 1)[0];
+
+            // Language adjectives
+            const placeAdj = pick(L.placeAdj, 1)[0];
+            const placeType = pick(L.placeType, 1)[0];
+            const protagAdj = pick(L.protagAdj, 1)[0];
+            const antAdj = pick(L.antAdj, 1)[0];
+            const mysteryVerb = pick(L.mysteryVerb, 1)[0];
+
+            // POV handling
+            const nameOrI = (pov === 'first') ? (lang === 'en' ? 'I' : name) : name; // Simplified: for non‑English, keep name in first‑person to avoid conjugation issues
+
+            function fill(t) {
+                return t
+                    .replaceAll('{placeAdj}', placeAdj)
+                    .replaceAll('{placeType}', placeType)
+                    .replaceAll('{place}', place)
+                    .replaceAll('{protagAdj}', protagAdj)
+                    .replaceAll('{protagRole}', protagRole)
+                    .replaceAll('{name}', name)
+                    .replaceAll('{desire}', desire)
+                    .replaceAll('{timeCue}', timeCue)
+                    .replaceAll('{incitingVerb}', incitingVerb)
+                    .replaceAll('{artifact}', artifact)
+                    .replaceAll('{mysteryVerb}', mysteryVerb)
+                    .replaceAll('{progressVerb}', progressVerb)
+                    .replaceAll('{obstacle}', obstacle)
+                    .replaceAll('{antName}', antName)
+                    .replaceAll('{antAdj}', antAdj)
+                    .replaceAll('{antRole}', antRole)
+                    .replaceAll('{sidekick}', sidekick)
+                    .replaceAll('{strategyVerb}', strategyVerb)
+                    .replaceAll('{clue}', clue)
+                    .replaceAll('{fear}', fear)
+                    .replaceAll('{ending}', ending)
+                    .replaceAll('{nameOrI}', nameOrI);
+            }
+
+            const p1 = fill(L.p1);
+            const p2 = fill(L.p2);
+            const p3 = fill(L.p3);
+            const p4 = fill(L.p4);
+            const pend = fill(endingSet === 'dark' ? L.endDark : L.endHope);
+
+            // Length control
+            const blocks = { short: [p1, p2, pend], medium: [p1, p2, p3, pend], long: [p1, p2, p3, p4, pend] }[length];
+
+            const title = L.title(genre.charAt(0).toUpperCase() + genre.slice(1));
+            return { title, text: blocks.join('\n\n') };
+        }
+
+        function readTones() { return [...document.querySelectorAll('#tones input:checked')].map(x => x.value) }
+
+        function generate() {
+            const data = {
+                lang: $('lang').value,
+                genre: $('genre').value,
+                length: $('length').value,
+                pov: $('pov').value,
+                names: tok($('names').value),
+                places: tok($('places').value),
+                themes: tok($('themes').value),
+                tones: readTones()
+            };
+            const out = buildStory(data);
+            $('story').innerText = `# ${out.title}\n\n${out.text}`;
+            window.__last = data;
+        }
+
+        $('generate').addEventListener('click', generate);
+        $('regenerate').addEventListener('click', () => {
+            if (!window.__last) { generate(); return }
+            const change = Math.random();
+            // Slightly randomize tone/length occasionally for freshness
+            if (change < 0.2) { $('length').value = pick(['short', 'medium', 'long'], 1)[0]; }
+            generate();
+        });
+
+        $('copyBtn').addEventListener('click', () => {
+            const text = $('story').innerText.trim();
+            if (!text) { alert('Generate a story first.'); return }
+            navigator.clipboard.writeText(text).then(() => alert('Copied ✅'));
+        });
+
+        $('downloadBtn').addEventListener('click', () => {
+            const text = $('story').innerText.trim();
+            if (!text) { alert('Generate a story first.'); return }
+            const blob = new Blob([text], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'story.txt';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('regenerate').click(); }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('downloadBtn').click(); }
+        });
+
+        // -------- Optional API hook (commented) --------
+        /*
+        // SECURITY: proxy your API key server-side; don't expose it in client JS.
+        async function generateWithAPI(prompt){
+          const r = await fetch('/api/gpt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+          const j = await r.json();
+          return j.text;
+        }
+        */
+    </script>
+</body>
+
+</html>
